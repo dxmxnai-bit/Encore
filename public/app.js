@@ -170,6 +170,46 @@ function render() {
     (pages > 30 && page > 30
       ? t(" · 300 record limit", " · Límite de 300 registros")
       : "");
+  let insight = $("insight");
+  if (!insight) {
+    insight = document.createElement("section");
+    insight.id = "insight";
+    $("results").before(insight);
+  }
+  const times = visible
+    .filter((w) => w.items.some((e) => e.id === id))
+    .map(mins)
+    .sort((a, b) => a - b);
+  insight.hidden = !id || times.length < 2;
+  insight.replaceChildren();
+  if (!insight.hidden) {
+    const mid = Math.floor(times.length / 2);
+    const median = (times[mid] + times[Math.floor((times.length - 1) / 2)]) / 2;
+    const count = times.filter((n) => n <= limit).length;
+    insight.innerHTML =
+      '<div class="chart"><small>' +
+      t("All sessions with ", "Todas las sesiones con ") +
+      safe($("exercise").selectedOptions[0].textContent) +
+      '</small><div class="line"><b>' +
+      count +
+      t(" of ", " de ") +
+      times.length +
+      t(" within ", " en hasta ") +
+      limit +
+      " min</b><span>" +
+      t("Median ", "Mediana ") +
+      median.toLocaleString(es ? "es-ES" : "en-GB") +
+      ' min</span></div><p class="muted">' +
+      t(
+        "Full workout times across different routines",
+        "Duración de sesiones completas, aunque cambie la rutina",
+      ) +
+      " · " +
+      times[0] +
+      "–" +
+      times.at(-1) +
+      " min</p></div>";
+  }
   const shortest = Math.min(
     ...visible.filter((w) => !id || w.items.some((e) => e.id === id)).map(mins),
   );
@@ -189,32 +229,41 @@ function render() {
           t(" sets", " series") +
           '</div></div><div class="duration">' +
           mins(w) +
-          ' min</div></div><div class="chart"><div class="line"><b>' +
-          fits.length +
-          t(" of ", " de ") +
-          all.length +
-          t(" within budget", " dentro del límite") +
-          "</b><span>" +
-          limit +
-          " min " +
-          t("limit", "máx.") +
-          '</span></div><div class="bars">' +
-          all
-            .map(
-              (a) =>
-                '<div title="' +
-                date(a) +
-                '">' +
-                mins(a) +
-                (a.ms > limit * 60000 ? " ↑" : "") +
-                '<i class="' +
-                (a.ms > limit * 60000 ? "over" : "") +
-                '" style="height:' +
-                Math.max(3, Math.round((mins(a) / peak) * 44)) +
-                'px"></i></div>',
-            )
-            .join("") +
-          '</div></div><div class="preview">' +
+          " min</div></div>" +
+          (all.length === 1
+            ? '<div class="chart"><div class="line"><b>' +
+              t("One recorded session", "Una sola referencia") +
+              "</b><span>" +
+              (limit - mins(w)) +
+              t(" min left in budget", " min libres dentro del límite") +
+              "</span></div></div>"
+            : '<div class="chart"><div class="line"><b>' +
+              fits.length +
+              t(" of ", " de ") +
+              all.length +
+              t(" within budget", " dentro del límite") +
+              "</b><span>" +
+              limit +
+              " min " +
+              t("limit", "máx.") +
+              '</span></div><div class="bars">' +
+              all
+                .map(
+                  (a) =>
+                    '<div title="' +
+                    date(a) +
+                    '">' +
+                    mins(a) +
+                    (a.ms > limit * 60000 ? " ↑" : "") +
+                    '<i class="' +
+                    (a.ms > limit * 60000 ? "over" : "") +
+                    '" style="height:' +
+                    Math.max(3, Math.round((mins(a) / peak) * 44)) +
+                    'px"></i></div>',
+                )
+                .join("") +
+              "</div></div>") +
+          '<div class="preview">' +
           w.items.map((e) => safe(e.name)).join(" · ") +
           '</div><div class="line"><button class="sub" data-hide="' +
           i +
@@ -239,7 +288,16 @@ function render() {
             "Try another filter or load more history.",
             "Cambia el filtro o carga más sesiones.",
           )) +
-      "</p></article>";
+      "</p>" +
+      (!loading && shortest + buffer <= 120
+        ? '<button class="primary" data-adjust="' +
+          (shortest + buffer) +
+          '">' +
+          t("Set available time to ", "Ajustar tiempo disponible a ") +
+          (shortest + buffer) +
+          " min</button>"
+        : "") +
+      "</article>";
 }
 function modal(html) {
   $("body").innerHTML = html;
@@ -380,6 +438,11 @@ $("exercise").onchange = $("sort").onchange = render;
 document.addEventListener("click", (e) => {
   const b = e.target,
     d = b.dataset;
+  if (d.adjust) {
+    $("time").value = d.adjust;
+    render();
+    document.querySelector("[data-open]")?.focus();
+  }
   if (d.margin) {
     buffer = +d.margin;
     render();
@@ -401,7 +464,7 @@ async function logout() {
   generation++;
   clearTimeout(expiry);
   $("modal").close();
-  body.replaceChildren();
+  $("body").replaceChildren();
   hidden.clear();
   status.connected = false;
   loading = false;
