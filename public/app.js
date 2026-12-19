@@ -84,6 +84,7 @@ function demo() {
   add(t("Full lower body", "Pierna completa"), [3, 4, 5, 9], [52, 60, 54], 27);
 }
 function labels() {
+  document.getElementById("close").ariaLabel = t("Close", "Cerrar");
   document.documentElement.lang = es ? "es" : "en";
   $("lang").textContent = es ? "EN" : "ES";
   $("account").textContent = status.connected
@@ -95,7 +96,7 @@ function labels() {
   $("heading").textContent = t("What fits your day?", "¿Cuánto tiempo tienes?");
   $("subtitle").textContent = t(
     "Find a workout you’ve already finished in the time you have today.",
-    "Encuentra un entrenamiento que ya completaste en el tiempo que tienes hoy.",
+    "Busca en tu historial una sesión que encaje en el tiempo que tienes hoy.",
   );
   $("reserve").textContent = t("Leave a buffer", "Reservar un margen");
   $("include").textContent = t("Must include", "Incluir ejercicio");
@@ -145,7 +146,10 @@ function render() {
   const visible = rows.filter((w) => !hidden.has(w.id));
   groups = find(visible, limit, id, $("sort").value === "new");
   $("count").textContent =
-    groups.length + t(" matching plans", " planes que encajan");
+    groups.length +
+    (groups.length === 1
+      ? t(" matching plan", " plan que encaja")
+      : t(" matching plans", " planes que encajan"));
   $("session").innerHTML =
     rows.length +
     t(" workouts loaded", " sesiones cargadas") +
@@ -202,6 +206,7 @@ function render() {
                 date(a) +
                 '">' +
                 mins(a) +
+                (a.ms > limit * 60000 ? " ↑" : "") +
                 '<i class="' +
                 (a.ms > limit * 60000 ? "over" : "") +
                 '" style="height:' +
@@ -238,6 +243,8 @@ function render() {
 }
 function modal(html) {
   $("body").innerHTML = html;
+  const heading = $("body").querySelector("h2");
+  if (heading) heading.id = "modalHeading";
   if (!$("modal").open) $("modal").showModal();
 }
 function detail(i, index) {
@@ -482,19 +489,26 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
 
-document.addEventListener("submit",async event=>{
- if(event.target.getAttribute("action")!=="/connect")return
- event.preventDefault()
- const button=event.target.querySelector("button")
- button.disabled=true
- try{
-  const result=await fetch("/connect",{method:"POST"})
-  if(!result.ok)throw Error()
-  const url=new URL((await result.json()).url)
-  if(url.origin!=="https://hevy.com"||url.pathname!=="/oauth/authorize")throw Error()
-  location.assign(url.href)
- }catch{
-  button.disabled=false
-  button.textContent=t("Connection failed. Retry","Error de conexión. Reintentar")
- }
-})
+document.addEventListener("submit", async (event) => {
+  if (event.target.getAttribute("action") !== "/connect") return;
+  event.preventDefault();
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+  try {
+    const result = await fetch("/connect", { method: "POST" });
+    if (!result.ok) throw Error();
+    const url = new URL((await result.json()).url);
+    if (
+      url.origin !== "https://hevy.com" ||
+      url.pathname !== "/oauth/authorize"
+    )
+      throw Error();
+    location.assign(url.href);
+  } catch {
+    button.disabled = false;
+    button.textContent = t(
+      "Connection failed. Retry",
+      "Error de conexión. Reintentar",
+    );
+  }
+});
