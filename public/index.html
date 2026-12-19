@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Encore · Workout finder</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img alt="" src="/icon.svg" />encore</div>
+      <nav>
+        <button id="lang">ES</button
+        ><button id="account" class="dark" disabled>Hevy</button>
+      </nav>
+    </header>
+    <main>
+      <div id="banner" role="status"></div>
+      <div class="intro">
+        <small id="source"></small>
+        <h1 id="heading"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="layout">
+        <aside>
+          <section class="panel">
+            <div class="dial">
+              <svg viewBox="0 0 240 152" aria-hidden="true">
+                <path d="M20 127 A100 100 0 1 1 220 127" pathLength="120" />
+                <path
+                  id="arc"
+                  d="M20 127 A100 100 0 1 1 220 127"
+                  pathLength="120"
+                />
+              </svg>
+              <div><strong id="minutes"></strong> min</div>
+            </div>
+            <input id="time" type="range" min="5" max="120" value="35" />
+            <div class="ends"><span>5 min</span><span>120 min</span></div>
+            <label id="reserve"></label>
+            <div id="options"></div>
+            <label for="exercise" id="include"></label
+            ><select id="exercise"></select>
+            <div id="budget"></div>
+          </section>
+          <div id="session"></div>
+        </aside>
+        <div>
+          <div class="row">
+            <b id="count" aria-live="polite"></b
+            ><select id="sort"></select>
+          </div>
+          <div id="results"></div>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <button id="privacy"></button><span>Encore 1.0 · Independent app</span>
+    </footer>
+    <dialog id="modal">
+      <button id="close" aria-label="Close">×</button>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>

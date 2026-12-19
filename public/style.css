@@ -1,0 +1,383 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f5f1;
+  color: #201f2b;
+  font:
+    16px/1.48 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+header,
+main,
+footer {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+header,
+footer,
+.row,
+.brand,
+nav,
+#options,
+.ends,
+li,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header {
+  padding: 21px 0;
+  border-bottom: 1px solid #dfded9;
+}
+.brand {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1.6px;
+}
+.brand img {
+  width: 37px;
+}
+button,
+select {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 16px;
+}
+button:hover {
+  filter: brightness(0.91);
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.dark {
+  background: #24232e;
+  color: white;
+}
+.intro {
+  margin: 36px 0 30px;
+}
+small {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.55px;
+  font-weight: 700;
+  color: #543bc6;
+}
+h1 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  margin: 9px 0;
+}
+p,
+.muted,
+footer,
+#session {
+  color: #656372;
+}
+p {
+  margin: 8px 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 4%;
+}
+.panel,
+article,
+dialog {
+  padding: 26px;
+  border-radius: 25px;
+  background: white;
+  border: 1px solid #e6e5e0;
+}
+.panel {
+  background: #5035cb;
+  color: white;
+  border: 0;
+}
+.dial {
+  position: relative;
+  text-align: center;
+}
+.dial svg {
+  width: 87%;
+  max-width: 245px;
+  display: block;
+  margin: auto;
+}
+.dial path {
+  stroke: #7864db;
+  stroke-width: 15;
+  stroke-linecap: round;
+  fill: none;
+}
+#arc {
+  stroke: #deff88;
+}
+.dial div {
+  position: absolute;
+  width: 100%;
+  bottom: 7%;
+  font-size: 20px;
+}
+.dial strong {
+  font-size: 65px;
+  line-height: 1;
+  letter-spacing: -3px;
+}
+input {
+  width: 100%;
+  accent-color: #deff88;
+  cursor: pointer;
+  margin: 0;
+}
+.ends {
+  font-size: 12px;
+  color: #e3defc;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 20px 0 9px;
+}
+#options button {
+  flex: 1;
+  background: #644dd1;
+  padding: 10px 0;
+}
+#options [aria-pressed="true"] {
+  color: #25252d;
+  background: #deff88;
+}
+#exercise {
+  width: 100%;
+  background: white;
+  color: #282431;
+}
+#budget {
+  border-top: 1px solid #ffffff45;
+  padding-top: 16px;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+}
+#session,
+footer {
+  font-size: 13px;
+  padding: 14px 4px;
+}
+#session button,
+footer button {
+  padding: 7px;
+  color: #5137be;
+}
+#sort {
+  max-width: 52%;
+  padding: 6px;
+  font-size: 13px;
+}
+.row {
+  margin-bottom: 14px;
+}
+article {
+  margin-bottom: 17px;
+}
+h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.duration {
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 700;
+  background: #e6f7c7;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.muted {
+  font-size: 14px;
+}
+.chart {
+  background: #f5f3fc;
+  border-radius: 16px;
+  padding: 15px 18px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 76px;
+  overflow-x: auto;
+}
+.bars div {
+  flex: 1;
+  text-align: center;
+  min-width: 32px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bars i {
+  display: block;
+  border-radius: 6px 6px 2px 2px;
+  background: #7157df;
+  margin-top: 4px;
+}
+.bars .over {
+  background: #d3844e;
+}
+.line {
+  flex-wrap: wrap;
+}
+.primary {
+  background: #5035cb;
+  color: white;
+}
+.sub {
+  background: #f3f2f6;
+}
+.preview {
+  font-size: 14px;
+  margin: 13px 0 18px;
+  overflow-wrap: anywhere;
+}
+.line button {
+  padding: 10px 12px;
+}
+.line .primary {
+  margin-left: auto;
+}
+dialog {
+  width: min(94%, 520px);
+  color: inherit;
+  max-height: 91dvh;
+}
+dialog::backdrop {
+  background: #16132899;
+}
+#close {
+  float: right;
+  font-size: 23px;
+  padding: 0 6px;
+}
+li {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+ul {
+  padding: 0;
+}
+li b {
+  white-space: nowrap;
+}
+dialog button {
+  margin-top: 8px;
+}
+#banner:not(:empty) {
+  padding: 12px;
+  background: #ffedcf;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+footer {
+  margin-top: 30px;
+  border-top: 1px solid #ddd;
+}
+footer span {
+  text-align: right;
+}
+#body input {
+  width: auto;
+}
+#body label {
+  font-weight: 400;
+}
+a {
+  color: #5035cb;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ee9b40;
+}
+@media (max-width: 740px) {
+  .layout {
+    display: block;
+  }
+  header {
+    padding: 13px 0;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  nav {
+    gap: 0;
+  }
+  button {
+    padding: 10px;
+  }
+  .intro {
+    margin: 22px 0;
+  }
+  .panel,
+  article {
+    padding: 18px;
+    border-radius: 19px;
+  }
+  .dial svg {
+    width: 140px;
+  }
+  .dial strong {
+    font-size: 40px;
+  }
+  .dial div {
+    font-size: 16px;
+  }
+  label {
+    margin-top: 12px;
+  }
+  #budget {
+    padding-top: 10px;
+    margin-top: 14px;
+  }
+  .line button {
+    font-size: 13px;
+  }
+  .row {
+    margin-top: 6px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .duration {
+    font-size: 15px;
+  }
+  .chart {
+    padding: 12px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+}
