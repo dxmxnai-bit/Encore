@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: encore-lift
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /status
+    envVars:
+      - key: HEVY_CLIENT_ID
+        sync: false
+      - key: HEVY_CLIENT_SECRET
+        sync: false
+      - key: OPERATOR
+        value: Pol
+      - key: CONTACT
+        value: polrechelopez@gmail.com
