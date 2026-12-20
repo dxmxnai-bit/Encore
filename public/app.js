@@ -83,7 +83,83 @@ function demo() {
   add(t("Quick reset", "Pausa activa"), [1, 9], [18, 21, 19], 25);
   add(t("Full lower body", "Pierna completa"), [3, 4, 5, 9], [52, 60, 54], 27);
 }
+
+$("budget").insertAdjacentHTML(
+  "beforebegin",
+  '<details id="extras"><summary id="extraTitle"></summary><label id="outLabel" for="leave"></label><input id="leave" type="time"><button id="until"></button><p id="clockNote" role="status"></p><label for="avoid" id="avoidLabel"></label><select id="avoid"></select></details>',
+);
+$("session").insertAdjacentHTML(
+  "afterend",
+  '<button class="sub" id="share"></button><p class="muted" id="shared" role="status"></p>',
+);
+$("leave").oninput = () => ($("clockNote").textContent = "");
+$("until").onclick = () => {
+  const [h, m] = $("leave").value.split(":").map(Number),
+    now = new Date(),
+    end = new Date(now);
+  end.setHours(h, m, 0, 0);
+  if (end <= now) end.setDate(end.getDate() + 1);
+  const n = Math.floor((end - now) / 60000);
+  if (!Number.isFinite(n) || n < 5 || n > 120 || n <= buffer) {
+    $("clockNote").textContent = t(
+      "Choose a time 5–120 minutes away, beyond your buffer.",
+      "Elige una hora entre 5 y 120 min a partir de ahora que permita tu margen.",
+    );
+    return;
+  }
+  $("time").value = n;
+  render();
+  $("clockNote").textContent =
+    t("Calculated at ", "Calculado a las ") +
+    now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) +
+    t(". Tap again to update.", ". Pulsa de nuevo para actualizar.");
+};
+$("avoid").onchange = render;
+$("share").onclick = async () => {
+  const url =
+    location.origin + "/#minutes=" + $("time").value + "&buffer=" + buffer;
+  const text = t(
+    "Which of your Hevy workouts fits today?",
+    "¿Qué entrenamiento de tu historial de Hevy te cabe hoy?",
+  );
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Encore", text, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    $("shared").textContent = t(
+      "Link copied. Only minutes and buffer are shared.",
+      "Enlace copiado. Solo incluye minutos y margen.",
+    );
+  } catch (e) {
+    if (e.name !== "AbortError") $("shared").textContent = url;
+  }
+};
+const prefs = new URLSearchParams(location.hash.slice(1));
+if (prefs.has("minutes") && /^\d+$/.test(prefs.get("minutes"))) {
+  $("time").value = prefs.get("minutes");
+  buffer =
+    [0, 5, 10].includes(+prefs.get("buffer")) &&
+    +prefs.get("buffer") < +$("time").value
+      ? +prefs.get("buffer")
+      : 0;
+}
 function labels() {
+  $("outLabel").textContent = t("I need to leave by", "Tengo que salir a las");
+  $("until").textContent = t("Calculate minutes", "Calcular minutos");
+  $("avoidLabel").textContent = t(
+    "Skip workouts containing",
+    "Descartar sesiones con",
+  );
+  $("share").textContent = t("Share time settings", "Compartir solo tiempos");
+  $("shared").textContent = "";
+  $("clockNote").textContent = "";
+  document.querySelector("footer span").textContent = t(
+    "Encore 1.2 · Independent app",
+    "Encore 1.2 · App independiente",
+  );
+
   document.getElementById("close").ariaLabel = t("Close", "Cerrar");
   document.documentElement.lang = es ? "es" : "en";
   $("lang").textContent = es ? "EN" : "ES";
@@ -119,6 +195,12 @@ function labels() {
   for (const [id, n] of [...options].sort((a, b) => a[1].localeCompare(b[1])))
     sel.add(new Option(n, id));
   if (options.has(prev)) sel.value = prev;
+  const avoid = $("avoid"),
+    old = avoid.value;
+  avoid.replaceChildren(new Option(t("No exclusions", "Sin exclusiones"), ""));
+  for (const opt of Array.from(sel.options).slice(1))
+    avoid.add(new Option(opt.text, opt.value));
+  if (options.has(old)) avoid.value = old;
   render();
 }
 function render() {
@@ -143,7 +225,18 @@ function render() {
     .join("");
   $("budget").textContent =
     limit + t(" min for your workout", " min para entrenar");
-  const visible = rows.filter((w) => !hidden.has(w.id));
+
+  const avoid = $("avoid");
+  if (avoid.value === id) avoid.value = "";
+  for (const opt of avoid.options) opt.disabled = !!id && opt.value === id;
+  $("extraTitle").textContent = avoid.value
+    ? t("Excluding ", "Sin ") + avoid.selectedOptions[0].text
+    : t("Departure time & exclusions", "Hora de salida y exclusiones");
+  const visible = rows.filter(
+    (w) =>
+      !hidden.has(w.id) &&
+      (!avoid.value || !w.items.some((e) => e.id === avoid.value)),
+  );
   groups = find(visible, limit, id, $("sort").value === "new");
   $("count").textContent =
     groups.length +
@@ -370,7 +463,9 @@ function detail(i, index) {
             "Sample only · Connect to use your history.",
             "Ejemplo ficticio · Conecta tu historial.",
           ) +
-          "</b>"),
+          '</b><br><button class="primary" id="connectDemo">' +
+          t("Connect Hevy", "Conectar Hevy") +
+          "</button>"),
   );
 }
 function privacy() {
@@ -431,6 +526,7 @@ $("lang").onclick = () => {
   labels();
 };
 $("time").oninput = () => {
+  $("clockNote").textContent = "";
   if (budget() <= 0) buffer = 0;
   render();
 };
@@ -439,6 +535,7 @@ document.addEventListener("click", (e) => {
   const b = e.target,
     d = b.dataset;
   if (d.adjust) {
+    $("clockNote").textContent = "";
     $("time").value = d.adjust;
     render();
     document.querySelector("[data-open]")?.focus();
@@ -448,6 +545,7 @@ document.addEventListener("click", (e) => {
     render();
     document.querySelector('[data-margin="' + buffer + '"]').focus();
   }
+  if (b.id === "connectDemo") $("account").click();
   if (d.open) detail(+d.open);
   if (d.date) detail(...d.date.split(",").map(Number));
   if (d.hide) {
@@ -539,7 +637,7 @@ if (location.search) {
   );
   history.replaceState(null, "", "/");
 }
-if (location.hash === "#privacy") privacy.click();
+if (location.hash === "#privacy") $("privacy").click();
 if (status.connected) {
   expiry = setTimeout(logout, Math.max(0, status.until - Date.now()));
   labels();

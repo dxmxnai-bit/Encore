@@ -507,3 +507,41 @@ footer span {
     max-width: 47%;
   }
 }
+
+#extras {
+  margin-top: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#extraTitle {
+  color: var(--accent);
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+#leave,
+#avoid {
+  width: 100%;
+  border: 1px solid #49515b;
+  background: var(--well);
+  color: var(--text);
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 10px;
+  font: inherit;
+}
+#until {
+  color: var(--accent);
+}
+#shared {
+  overflow-wrap: anywhere;
+}
+#share {
+  width: 100%;
+}
+aside {
+  position: static;
+}
+#budget {
+  margin-top: 10px;
+}
